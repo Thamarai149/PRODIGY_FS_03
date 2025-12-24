@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Corner Store - E-commerce</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showHome()">
+                <i class="fas fa-store"></i> Local Corner Store
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showHome()">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showProducts()">Products</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="categoriesDropdown" role="button" data-bs-toggle="dropdown">
+                            Categories
+                        </a>
+                        <ul class="dropdown-menu" id="categoriesMenu">
+                            <!-- Categories will be loaded here -->
+                        </ul>
+                    </li>
+                </ul>
+                
+                <!-- Search Bar -->
+                <form class="d-flex me-3" onsubmit="searchProducts(event)">
+                    <input class="form-control me-2" type="search" id="searchInput" placeholder="Search products...">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+                
+                <!-- User Menu -->
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="#" onclick="showCart()">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartBadge">
+                                0
+                            </span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="authMenu">
+                        <!-- Auth menu will be loaded here -->
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid p-0">
+        <!-- Home Page -->
+        <div id="homePage" class="page">
+            <!-- Hero Section -->
+            <section class="hero-section bg-light py-5">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <h1 class="display-4 fw-bold text-primary">Welcome to Local Corner Store</h1>
+                            <p class="lead">Your neighborhood's favorite online shopping destination. Quality products, great prices, and fast delivery.</p>
+                            <button class="btn btn-primary btn-lg" onclick="showProducts()">Shop Now</button>
+                        </div>
+                        <div class="col-lg-6">
+                            <img src="https://via.placeholder.com/600x400/007bff/ffffff?text=Local+Store" class="img-fluid rounded" alt="Store">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Products -->
+            <section class="py-5">
+                <div class="container">
+                    <h2 class="text-center mb-5">Featured Products</h2>
+                    <div class="row" id="featuredProducts">
+                        <!-- Featured products will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categories -->
+            <section class="py-5 bg-light">
+                <div class="container">
+                    <h2 class="text-center mb-5">Shop by Category</h2>
+                    <div class="row" id="homeCategories">
+                        <!-- Categories will be loaded here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Products Page -->
+        <div id="productsPage" class="page" style="display: none;">
+            <div class="container py-4">
+                <div class="row">
+                    <!-- Filters Sidebar -->
+                    <div class="col-lg-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Filters</h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Category Filter -->
+                                <div class="mb-3">
+                                    <label class="form-label">Category</label>
+                                    <select class="form-select" id="categoryFilter" onchange="filterProducts()">
+                                        <option value="">All Categories</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Price Range -->
+                                <div class="mb-3">
+                                    <label class="form-label">Price Range</label>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <input type="number" class="form-control" id="minPrice" placeholder="Min" onchange="filterProducts()">
+                                        </div>
+                                        <div class="col-6">
+                                            <input type="number" class="form-control" id="maxPrice" placeholder="Max" onchange="filterProducts()">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Sort By -->
+                                <div class="mb-3">
+                                    <label class="form-label">Sort By</label>
+                                    <select class="form-select" id="sortBy" onchange="filterProducts()">
+                                        <option value="created_at">Newest</option>
+                                        <option value="name">Name A-Z</option>
+                                        <option value="price">Price Low-High</option>
+                                        <option value="rating">Rating</option>
+                                    </select>
+                                </div>
+                                
+                                <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">Clear Filters</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Products Grid -->
+                    <div class="col-lg-9">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Products</h2>
+                            <div class="d-flex align-items-center">
+                                <span class="me-3" id="productCount">Loading...</span>
+                                <div class="btn-group" role="group">
+                                    <button class="btn btn-outline-secondary active" onclick="setViewMode('grid')">
+                                        <i class="fas fa-th"></i>
+                                    </button>
+                                    <button class="btn btn-outline-secondary" onclick="setViewMode('list')">
+                                        <i class="fas fa-list"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="productsGrid" class="row">
+                            <!-- Products will be loaded here -->
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <nav aria-label="Products pagination" class="mt-4">
+                            <ul class="pagination justify-content-center" id="productsPagination">
+                                <!-- Pagination will be loaded here -->
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Detail Page -->
+        <div id="productDetailPage" class="page" style="display: none;">
+            <div class="container py-4">
+                <div id="productDetail">
+                    <!-- Product detail will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart Page -->
+        <div id="cartPage" class="page" style="display: none;">
+            <div class="container py-4">
+                <h2>Shopping Cart</h2>
+                <div id="cartContent">
+                    <!-- Cart content will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Page -->
+        <div id="checkoutPage" class="page" style="display: none;">
+            <div class="container py-4">
+                <h2>Checkout</h2>
+                <div id="checkoutContent">
+                    <!-- Checkout content will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profilePage" class="page" style="display: none;">
+            <div class="container py-4">
+                <div class="row">
+                    <div class="col-lg-3">
+                        <div class="list-group">
+                            <a href="#" class="list-group-item list-group-item-action active" onclick="showProfileSection('info')">
+                                Profile Information
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" onclick="showProfileSection('orders')">
+                                My Orders
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" onclick="showProfileSection('reviews')">
+                                My Reviews
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-9">
+                        <div id="profileContent">
+                            <!-- Profile content will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="adminPage" class="page" style="display: none;">
+            <div class="container-fluid py-4">
+                <div class="row">
+                    <div class="col-lg-2">
+                        <div class="list-group">
+                            <a href="#" class="list-group-item list-group-item-action active" onclick="showAdminSection('dashboard')">
+                                Dashboard
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" onclick="showAdminSection('products')">
+                                Products
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" onclick="showAdminSection('categories')">
+                                Categories
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" onclick="showAdminSection('orders')">
+                                Orders
+                            </a>
+                            <a href="#" class="list-group-item list-group-item-action" onclick="showAdminSection('users')">
+                                Users
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-10">
+                        <div id="adminContent">
+                            <!-- Admin content will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Login</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm" onsubmit="login(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Username or Email</label>
+                            <input type="text" class="form-control" id="loginUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="#" onclick="showRegisterModal()">Don't have an account? Register</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Register</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm" onsubmit="register(event)">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Username</label>
+                                    <input type="text" class="form-control" id="regUsername" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="regEmail" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="regFirstName">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" id="regLastName">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="regPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="regPhone">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" id="regAddress" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">City</label>
+                                    <input type="text" class="form-control" id="regCity">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">State</label>
+                                    <input type="text" class="form-control" id="regState">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">ZIP Code</label>
+                                    <input type="text" class="form-control" id="regZipCode">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Register</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="#" onclick="showLoginModal()">Already have an account? Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="d-none">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer">
+        <!-- Toasts will be added here -->
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
